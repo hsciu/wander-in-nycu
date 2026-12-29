@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wander in NYCU</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64 256x256">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans&family=Instrument+Serif&display=swap">
+<script>try{const v=JSON.parse(localStorage.getItem('wander-look'))||{};if(v.theme)document.documentElement.dataset.theme=v.theme;if(v.fs)document.documentElement.style.setProperty('--fs',v.fs)}catch{}</script>
+<style>
+:root{color-scheme:light dark;--halo:#00000073;--bg:#e9e9e9;--card:#ffffffa8;--solid:#f7f7f7;--field:#ffffff90;--ink:#181818;--dim:#474747;--line:#00000024;--acc:#1f1f1f;--soft:#00000014;--cell:#0000000f;--g1:#ffffffe6;--g2:#9a9a9a80;--g3:#c4c4c4b3;--grain:.16;--yel:#d8c67a8c;--teal:#6fa9a68c;--p-ge:#8db598;--p-lang:#8caacb;--p-req:#d9c47c;--p-etc:#cc918b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--halo:#ffffff59;--bg:#131313;--card:#ffffff0d;--solid:#212121;--field:#ffffff0f;--ink:#ededed;--dim:#a6a6a6;--line:#ffffff24;--acc:#ececec;--soft:#ffffff1f;--cell:#ffffff12;--g1:#6a6a6a66;--g2:#8a8a8a40;--g3:#00000099;--grain:.12;--yel:#a8965040;--teal:#3f858552;--p-ge:#6c9a7a;--p-lang:#6b8bb1;--p-req:#b9a35b;--p-etc:#b27770}}
+:root[data-theme=dark]{color-scheme:dark;--halo:#ffffff59;--bg:#131313;--card:#ffffff0d;--solid:#212121;--field:#ffffff0f;--ink:#ededed;--dim:#a6a6a6;--line:#ffffff24;--acc:#ececec;--soft:#ffffff1f;--cell:#ffffff12;--g1:#6a6a6a66;--g2:#8a8a8a40;--g3:#00000099;--grain:.12;--yel:#a8965040;--teal:#3f858552;--p-ge:#6c9a7a;--p-lang:#6b8bb1;--p-req:#b9a35b;--p-etc:#b27770}
+:root[data-theme=light]{color-scheme:light}
+/* 半透明漸層與噪點：固定在背景，不影響點選與文字清晰度 */
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:radial-gradient(38vmax 34vmax at 78% 12%,var(--yel),transparent 70%),radial-gradient(44vmax 38vmax at 98% 62%,var(--teal),transparent 70%),radial-gradient(36vmax 32vmax at 4% 92%,var(--yel),transparent 70%),radial-gradient(34vmax 30vmax at 30% 40%,var(--teal),transparent 70%),radial-gradient(60vw 55vh at 12% 0%,var(--g1),transparent 70%),radial-gradient(55vw 70vh at 95% 25%,var(--g2),transparent 70%),radial-gradient(70vw 60vh at 35% 105%,var(--g3),transparent 70%)}
+body::after{opacity:var(--grain);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.3 1.3 1.3 0 -1.45 1.3 1.3 1.3 0 -1.45 1.3 1.3 1.3 0 -1.45 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:1.0625rem/1.5 "Instrument Serif","Noto Serif TC","Source Han Serif TC","Songti TC",PMingLiU,serif}
+button,input,select{font:inherit;color:inherit}
+.code{font-family:"Instrument Sans","Noto Serif TC","Source Han Serif TC","Songti TC",PMingLiU,sans-serif;font-size:.92em;font-variant-numeric:tabular-nums}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header{background:linear-gradient(90deg,var(--card),transparent),color-mix(in srgb,var(--solid) 72%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:12px 20px;position:sticky;top:0;z-index:5}
+.bar{display:flex;gap:12px;align-items:center;max-width:1500px;margin:auto;flex-wrap:wrap}
+h1{font-size:1.75rem;font-weight:400;letter-spacing:-.01em;margin:0;white-space:nowrap;display:flex;align-items:center;gap:8px}
+option{background:var(--solid);color:var(--ink)}
+input{accent-color:var(--acc)}
+select,input[type=text],input[type=search]{background:var(--field);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.search{position:relative;flex:1 1 320px}
+.search input{width:100%}
+#sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--solid);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0004;max-height:65vh;overflow:auto;padding:6px}
+#sug h4{margin:6px 8px 2px;font-size:0.8438rem;color:var(--dim);font-weight:600}
+.opt{display:flex;justify-content:space-between;gap:12px;padding:6px 8px;border-radius:6px;cursor:pointer}
+.opt[aria-selected=true],.opt:hover{background:var(--soft)}
+.opt mark{background:none;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.opt small{color:var(--dim);white-space:nowrap}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;max-width:1500px;margin:auto;padding:16px 20px}
+aside section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+aside h2{font-size:0.9375rem;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.link{background:none;border:0;color:var(--dim);text-decoration:underline;text-underline-offset:3px;padding:2px 4px;font-size:0.9062rem}
+#grid{display:grid;grid-template-columns:30px repeat(7,1fr);gap:2px;user-select:none}
+#grid button{border:0;border-radius:3px;background:var(--cell);height:1.1875rem;padding:0;font-size:0.8438rem;line-height:1;color:var(--dim)}
+#grid button.h{background:none;color:var(--ink)}
+#grid button.on{background:var(--acc)}
+.modes{font-size:0.9062rem;margin-top:8px}.modes label,.check{display:block}
+.facet{max-height:220px;overflow:auto}
+.facet label{display:flex;gap:7px;padding:2px 0;font-size:0.9375rem;align-items:baseline}
+.facet label span{flex:1;min-width:0;overflow-wrap:anywhere}
+.facet small{color:var(--dim)}
+.facet .sub{padding-left:20px}.facet .sub2{padding-left:40px}.facet.tall{max-height:560px}label.check:has(#co){margin:6px 0}
+.fr{display:flex;align-items:baseline}.fr label{flex:1;min-width:0}.fr.last{border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:4px}
+.pin{background:none;border:0;padding:2px 5px;line-height:1;color:var(--dim);opacity:0;align-self:center}.pin svg{width:13px;height:13px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.fr:hover .pin,.pin:focus-visible,.pin[aria-pressed=true]{opacity:1}.pin[aria-pressed=true]{color:var(--ink)}.pin[aria-pressed=true] svg{fill:currentColor}
+@media(hover:none){.pin{opacity:.55;padding:6px 8px}}
+aside input[type=text]{width:100%;padding:5px 8px;margin-bottom:6px}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:var(--soft);border:0;border-radius:99px;padding:4px 11px;font-size:0.9062rem}
+.chip b{font-weight:600;color:var(--dim);margin-right:4px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+#count{font-weight:700}
+.row{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.1fr) minmax(0,1.7fr) 92px;gap:14px;width:100%;text-align:left;background:linear-gradient(100deg,var(--card),transparent 160%);border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:7px}
+.row:hover{border-color:var(--acc)}
+.row strong{font-size:1.125rem}
+.dim{color:var(--dim);font-size:0.9062rem}
+.tag{display:inline-block;font-size:0.8438rem;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:3px 4px 0 0;color:var(--dim)}
+.note{background:var(--soft);border-left:3px solid var(--acc);border-radius:7px;padding:8px 11px;margin:10px 0}
+#empty{padding:40px;text-align:center;color:var(--dim)}
+dialog{border:0;border-radius:12px;background:var(--solid);color:var(--ink);width:min(860px,94vw);max-height:90vh;padding:0}
+dialog::backdrop{background:#0008}
+.dh{position:sticky;top:0;background:var(--solid);padding:16px 22px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px}
+.dh h2{margin:0;font-size:1.4375rem}
+.db{padding:12px 22px 24px}
+.db h3{font-size:1.0625rem;margin:18px 0 4px}
+.db p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:5px 12px;margin:0}
+dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:0.9375rem}td{border-top:1px solid var(--line);padding:5px 8px 5px 0;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--acc)}
+.more{display:block;margin:12px auto;padding:9px 26px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#toggle{display:none}
+/* 預排課表 */
+.rw{position:relative}.rw .row{padding-right:62px}
+.add{position:absolute;right:13px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--field);display:grid;place-items:center}
+.add svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.add:hover{border-color:var(--acc)}
+.add[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}.add .y,.add[aria-pressed=true] .n{display:none}.add[aria-pressed=true] .y{display:block}
+.dh .add{position:static;width:auto;height:auto;border-radius:8px;padding:4px 12px;white-space:nowrap;display:block}
+.dh>span{display:flex;gap:8px;align-items:center;flex:none}
+#plan{position:sticky;top:calc(var(--hh,68px) + 8px);z-index:4;background:color-mix(in srgb,var(--solid) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002;padding:10px 14px;margin-bottom:12px}
+.ph{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}.ph h2{font-size:1.125rem;margin:0}.ph .sp{flex:1}
+#plan ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;max-height:128px;overflow:auto}
+#plan li{display:flex;align-items:stretch;background:var(--soft);border-radius:7px;overflow:hidden;border-left:6px solid var(--c)}
+#plan li button{background:none;border:0;padding:4px 8px;text-align:left}#plan li button:hover{background:var(--soft)}
+.warn{font-weight:700;text-decoration:underline;text-decoration-style:wavy;text-decoration-color:var(--p-etc);text-underline-offset:3px}
+#grid button[data-s]{position:relative}
+.blk{position:absolute;inset:0;display:flex;gap:1px;pointer-events:none;transition:transform .13s ease}
+.blk i{flex:1;min-width:0;background:var(--c);border-radius:3px}
+#grid button.on .blk{inset:3px}
+#grid button.has:hover,#grid button.has:focus-visible{z-index:2}#grid button.has:hover .blk,#grid button.has:focus-visible .blk{transform:scale(1.22,1.4)}
+@media(prefers-reduced-motion:reduce){.blk{transition:none}}
+.key{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:0.9062rem;margin-top:8px}.key i,#tip i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:5px}
+#tip{position:fixed;z-index:20;width:max-content;max-width:min(300px,calc(100vw - 16px));background:var(--solid);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #0004;padding:9px 12px;pointer-events:none;font-size:0.9375rem}
+#tip div+div{margin-top:6px}#tip .dim{padding-left:16px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px}#toggle{display:block;border:1px solid var(--line);border-radius:7px;background:var(--field);padding:8px 12px}aside{display:none}aside.open{display:block}.row{grid-template-columns:1fr;gap:4px}#plan{position:static}#plan ul{max-height:150px}header{padding:10px 12px}}
+/* 滑過課名時的光暈；淺色模式加深外圈，白光才看得出來 */
+#grid button.glow{z-index:1}
+#grid button.glow::after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;background:#ffffffd9;box-shadow:0 0 0 1px #fff,0 0 9px 3px #fff,0 0 13px 5px var(--halo);animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.08}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#grid button.glow::after{animation:none;opacity:.8}}
+.ico{display:flex;align-items:center;gap:7px;height:42px}.ico svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#notice{position:fixed;z-index:6;top:calc(var(--hh,68px) + 8px);right:20px;width:min(440px,calc(100vw - 24px));max-height:50vh;overflow:auto;background:var(--solid);box-shadow:0 10px 30px #0004;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin:0}
+#notice>.link{flex:none}
+@media(max-width:900px){.search{flex-basis:180px}#notice{right:12px}.ico{padding:0 11px}.ico span{display:none}}
+/* 左欄獨立捲動：往下看課程時，時段表仍留在畫面上 */
+@media(min-width:901px){aside{position:sticky;top:calc(var(--hh,68px) + 8px);align-self:start;max-height:calc(100vh - var(--hh,68px) - 16px);overflow:auto;scrollbar-width:thin}}
+/* 設定與帳號 */
+html{font-size:calc(16px*var(--fs,1))}
+.acts{display:flex;gap:8px;align-items:center;margin-left:auto;position:relative}
+.btn{border:1px solid var(--line);border-radius:8px;background:var(--field);padding:7px 13px;white-space:nowrap}.btn:hover{border-color:var(--acc)}.btn:disabled{opacity:.5;cursor:default}
+.btn.main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+#acct{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+#gear{display:grid;place-items:center;width:42px;height:42px;padding:0}#gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#set{position:absolute;right:0;top:calc(100% + 8px);width:min(290px,calc(100vw - 24px));background:var(--solid);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0004;padding:14px;z-index:10}
+#set h3{font-size:1rem;margin:0 0 6px;display:flex;justify-content:space-between}#set .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:14px}
+#set .seg button{border:1px solid var(--line);background:none;border-radius:7px;padding:5px 0}#set .seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#set input{width:100%;margin:0 0 12px}#set .btn{width:100%}
+#login{width:min(430px,94vw)}#login form,#login .in{padding:14px 22px 22px;display:grid;gap:10px}#login label{display:grid;gap:3px}#login input{background:var(--field);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%}
+#login p{margin:0}#login .rowb{display:flex;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:900px){.bar h1{order:-3;flex-basis:100%}#sem{order:-2}.acts{order:-1;position:static}#acct{max-width:130px;padding:7px 10px}#set{right:12px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1><img src="assets/logo.png" alt="" width="40" height="40">wander in NYCU</h1>
+  <select id="sem" aria-label="學期"></select>
+  <div class="search">
+    <input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-label="搜尋課程" placeholder="輸入教師、課名、課號、系所、教室或時段，例如：程、微積分、ED202、三56">
+    <div id="sug" role="listbox" hidden></div>
+  </div>
+  <button id="toggle">篩選條件</button>
+  <div class="acts">
+    <button class="btn ico" id="save" aria-label="下載預排課表"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg><span>下載預排</span></button>
+    <button class="btn ico" id="load" aria-label="匯入預排課表" title="匯入先前下載的 Excel 檔"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 8.5l5-5 5 5M4 20.5h16"/></svg><span>匯入預排</span></button>
+    <button class="btn" id="acct">登入／註冊</button>
+    <button class="btn" id="gear" aria-label="設定" title="設定" aria-expanded="false" aria-controls="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M9.7 2.7L14.3 2.7L14.1 5.1L15.4 5.6L16.9 3.8L20.2 7.1L18.4 8.6L18.9 9.9L21.3 9.7L21.3 14.3L18.9 14.1L18.4 15.4L20.2 16.9L16.9 20.2L15.4 18.4L14.1 18.9L14.3 21.3L9.7 21.3L9.9 18.9L8.6 18.4L7.1 20.2L3.8 16.9L5.6 15.4L5.1 14.1L2.7 14.3L2.7 9.7L5.1 9.9L5.6 8.6L3.8 7.1L7.1 3.8L8.6 5.6L9.9 5.1Z"/></svg></button>
+    <div id="set" hidden>
+      <h3>顯示模式</h3>
+      <div class="seg"><button data-theme-to="">跟隨系統</button><button data-theme-to="light">淺色</button><button data-theme-to="dark">深色</button></div>
+      <h3><label for="fs">字級大小</label><span id="fsv">100%</span></h3>
+      <input type="range" id="fs" min="80" max="140" step="5" value="100">
+      <button class="btn" id="lookReset">恢復預設</button>
+    </div>
+  </div>
+</div></header>
+<div class="wrap">
+<aside id="side">
+  <section><h2>時段 <button class="link" id="clrTime">清除</button></h2>
+    <div id="grid"></div>
+    <div class="key" id="key" hidden></div>
+    <div class="modes">
+      <label><input type="radio" name="mode" value="in" checked> 課程所有節次都在選取時段內</label>
+      <label><input type="radio" name="mode" value="any"> 有任一節在選取時段內</label>
+    </div>
+  </section>
+  <section><h2>課程分類</h2><input type="text" data-find="cat" aria-label="尋找分類" placeholder="尋找分類"><div class="facet tall" data-facet="cat"></div></section>
+  <section><h2>教師</h2><input type="text" data-find="teacher" aria-label="尋找教師" placeholder="尋找教師"><div class="facet" data-facet="teacher"></div></section>
+  <section><h2>上課地點</h2><input type="text" data-find="loc" aria-label="尋找地點" placeholder="尋找校區、大樓"><div class="facet" data-facet="loc"></div></section>
+  <section><h2>必／選修</h2><div class="facet" data-facet="req"></div></section>
+  <section><h2>課程類型</h2><div class="facet" data-facet="group"></div></section>
+  <section><h2>開課單位</h2><input type="text" data-find="unit" aria-label="尋找開課單位" placeholder="尋找開課單位"><label class="check dim"><input type="checkbox" id="co"> 包含別系開、但列在該系課表的課</label><div class="facet" data-facet="unit"></div></section>
+  <section><h2>學分數</h2><div class="facet" data-facet="credit"></div></section>
+  <section><h2>授課語言</h2><div class="facet" data-facet="lang"></div></section>
+</aside>
+<main>
+  <div id="notice" class="note" role="status" hidden></div>
+  <section id="plan" aria-label="預排課表" hidden></section>
+  <div id="chips"></div>
+  <div class="top"><span><span id="count" aria-live="polite">載入中…</span> <span class="dim" id="when"></span></span>
+    <span><label class="dim"><input type="checkbox" id="deep"> 關鍵字也搜尋綱要內容</label>&ensp;
+    <select id="sort" aria-label="排序"><option value="course_id">依課號</option><option value="name">依課名</option><option value="time">依時間</option><option value="credits">依學分（多到少）</option></select></span></div>
+  <div id="list"></div>
+</main>
+</div>
+<footer class="dim" style="padding:8px 20px 28px;text-align:center">© 2026 Brian Yang<br>非官方網站，課程資料整理自<a href="https://timetable.nycu.edu.tw/" target="_blank" rel="noopener noreferrer">陽明交通大學課程時間表</a>，可能與最新公告不同；選課請以學校系統為準。</footer>
+<dialog id="login" aria-labelledby="lt"></dialog>
+<input type="file" id="file" accept=".xlsx" aria-label="選擇預排課表 Excel 檔" hidden>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script src="cloud.js"></script>
+<script src="data/semesters.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p)a in e||a[0]==='_'?e[a]=p[a]:e.setAttribute(a,p[a]);e.append(...k.filter(x=>x!=null&&x!==''));return e};
+const code=t=>el('span',{className:'code'},t);
+const DAYS='MTWRFSU', ZH='一二三四五六日';
+const NAMES={teacher:'教師',loc:'地點',cat:'分類',req:'必／選修',group:'類型',unit:'開課單位',credit:'學分',lang:'語言'};
+const fresh=()=>({teacher:new Set,loc:new Set,cat:new Set,req:new Set,group:new Set,unit:new Set,credit:new Set,lang:new Set,slots:new Set,text:[]});
+const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/臺/g,'台');
+// 課程分類的固定選單。通識：每門課屬於現行的 4 個領域或 5 個基本素養；只有舊制標籤的課歸入「其他通識」
+const GE_OTHER='其他通識（僅有舊制標籤）', FOREIGN='語言與溝通-第二外語', CHINESE='華語';
+const GE_NOW=['領域課程-人文與美學','領域課程-個人、社會與文化','領域課程-公民與倫理思考','領域課程-社會中的科技與自然','基本素養-批判思考','基本素養-量性推理','基本素養-組織管理','基本素養-生命及品格教育','基本素養-全球視野'];
+const LANGS=[['英文','語言與溝通-英文'],['中文（含寫作）','語言領域-中文(含寫作)'],['華語',CHINESE]];
+const FIXED=new Set([...GE_NOW,GE_OTHER,...LANGS.map(x=>x[1]),FOREIGN]);
+const hasOther=()=>D.courses.some(c=>c._.cat.includes(GE_OTHER));
+const leaf=(t,v,d)=>({key:v,t,v:[v],d}), group=(t,v,d)=>({key:'@'+t,t,v,d});
+const tree=()=>[group('全部通識課程',hasOther()?[...GE_NOW,GE_OTHER]:GE_NOW,0),
+  ...['領域課程','基本素養'].flatMap(g=>{const a=GE_NOW.filter(v=>v.startsWith(g));return [group(g,a,1),...a.map(v=>leaf(v.slice(5),v,2))]}),
+  ...(hasOther()?[leaf(GE_OTHER,GE_OTHER,1)]:[]),
+  group('語文課程',LANGS.map(x=>x[1]),0),...LANGS.map(([t,v])=>leaf(t,v,1)),leaf('第二外語',FOREIGN,0)];
+const catOf=c=>[...c.categories,
+  ...(!c.categories.some(x=>GE_NOW.includes(x))&&c.categories.some(x=>/^(領域課程|基本素養|核心通識|通識|博雅選修通識)/.test(x))?[GE_OTHER]:[]),
+  ...(c.ge_notes.some(x=>x.startsWith('華語'))?[CHINESE]:[])];
+// 釘選：存在這台電腦的瀏覽器，換學期或重新開啟都會保留
+let PINS={}; try{PINS=JSON.parse(localStorage.getItem('wander-pins'))||{}}catch{}
+const togglePin=(k,key,label)=>{const p=PINS[k]??={}; key in p?delete p[key]:p[key]=label; try{localStorage.setItem('wander-pins',JSON.stringify(PINS))}catch{} drawFacets()};
+// 開課單位預設只看主開；勾選 #co 後也含列在該系課表的課
+const vals=(c,k)=>k==='unit'&&$('#co').checked?c._units:c._[k], pairsOf=c=>$('#co').checked?c._pairs:c._pairs.filter(p=>p[0]===c.unit);
+let F=fresh(), D=null, sem='', shown=60, result=[], locName={}, PERIODS=[], index=[];
+
+/* ---------- 載入 ---------- */
+const script=src=>new Promise((ok,no)=>document.head.append(el('script',{src,onload:ok,onerror:()=>no(new Error(src))})));
+async function load(s){
+  sem=s; $('#count').textContent='載入中…'; $('#list').replaceChildren();
+  try{ if(!window.NYCU?.[s]) await script(`data/${s}/courses.js`); }
+  catch{ $('#count').textContent='找不到這學期的資料，請先執行 scripts/nycu_scraper.py'; return; }
+  if(sem!==s) return;
+  D=window.NYCU[s]; PERIODS=D.meta.periods;
+  if(!D.ready) prepare(D);
+  locName=D.locName; index=D.index;
+  $('#when').textContent='資料擷取於 '+D.meta.fetched_at.slice(0,10);
+  buildGrid(); update();
+  if(!window.NYCU_OUTLINES?.[s]) script(`data/${s}/outlines.js`).then(()=>{ if(sem===s&&$('#deep').checked) update(); }).catch(()=>{});
+}
+function prepare(D){
+  const ln=D.locName={}, tally={}, host=D.host={};
+  const add=(t,v,label)=>{const k=t+'\n'+v;(tally[k]??={t,v,label:label??v,n:0}).n++};
+  for(const c of D.courses){
+    c._slots=[...new Set(c.schedule.flatMap(s=>s.periods.map(p=>s.day+p)))];
+    const loc=new Set, rooms=new Set;
+    for(const s of c.schedule){
+      if(s.campus_code){loc.add(s.campus_code);ln[s.campus_code]=s.campus}
+      if(s.building_code){const b=s.campus_code+'/'+s.building_code;loc.add(b);ln[b]=s.building?`${s.building} (${s.building_code})`:`${s.building_code} 開頭的教室`}
+      if(s.room){const r=s.campus_code+'/'+s.building_code+'/'+s.room;loc.add(r);ln[r]=s.room}
+    }
+    const pairs=[[c.unit,c.required],...c.listings.map(l=>[l.unit,l.type])];
+    c._pairs=pairs;
+    c._={teacher:c.teachers,loc:[...loc],cat:catOf(c),req:[c.required],group:[...new Set(c.listings.map(l=>l.group))],
+      unit:[c.unit],credit:[String(c.credits??'未標示')],lang:[c.language||'未標示']};
+    c._units=[...new Set(pairs.map(p=>p[0]))];
+    c._text=norm([c.name,c.name_en,c.course_id,c.permanent_id,c.teachers.join(' '),c.unit,c.unit_short||'',c.categories.join(' '),c.ge_notes.join(' '),c.time_raw,c.memo].join('\n'));
+    for(const t of['teacher','loc','cat'])for(const v of c._[t])add(t,v,t==='loc'?ln[v]:v);
+    for(const v of c._units){add('unit',v,v);if(v===c.unit)host[v]=(host[v]||0)+1}
+    add('name',c.name); if(c.name_en)add('name',c.name_en); add('id',c.course_id,`${c.course_id} ${c.name}`); if(c.permanent_id)add('id',c.permanent_id,`${c.permanent_id} ${c.name}`);
+  }
+  D.index=Object.values(tally).map(x=>({...x,key:norm(x.label)}));
+  D.ready=true;
+}
+
+/* ---------- 篩選 ---------- */
+function reqOk(c,units,req){
+  if(!req.size) return true;
+  // 同時選了開課單位時，以「該單位」認定的必／選修為準
+  return units.size? pairsOf(c).some(([u,t])=>units.has(u)&&req.has(t)) : req.has(c.required);
+}
+function match(c,skip){
+  for(const k in NAMES){
+    if(k===skip||k==='req'||!F[k].size) continue;
+    if(!vals(c,k).some(v=>F[k].has(v))) return false;
+  }
+  if(skip!=='req'&&!reqOk(c,skip==='unit'?new Set:F.unit,F.req)) return false;
+  if(F.slots.size){
+    if(!c._slots.length) return false;
+    const hit=p=>F.slots.has(p);
+    if(!($('input[name=mode]:checked').value==='in'?c._slots.every(hit):c._slots.some(hit))) return false;
+  }
+  if(F.text.length){
+    const deep=$('#deep').checked&&window.NYCU_OUTLINES?.[sem]?.[c.course_id];
+    if(deep&&!c._deep) c._deep=norm(Object.values(deep[0]).join('\n')+'\n'+deep[1].map(w=>w[2]).join('\n'));
+    if(!F.text.every(t=>{const n=norm(t);return c._text.includes(n)||(deep&&c._deep.includes(n))})) return false;
+  }
+  return true;
+}
+let geSem='';
+function update(){
+  if(!D) return;
+  // 換學期時沿用「全部通識」；「其他通識」只在該學期有這類課時保留
+  if(geSem!==sem){geSem=sem; hasOther()?GE_NOW.every(v=>F.cat.has(v))&&F.cat.add(GE_OTHER):F.cat.delete(GE_OTHER)}
+  shown=60; result=D.courses.filter(c=>match(c));
+  const by=$('#sort').value, col=new Intl.Collator('zh-Hant',{numeric:true});
+  const when=c=>c._slots.length?Math.min(...c._slots.map(s=>DAYS.indexOf(s[0])*20+PERIODS.findIndex(p=>p.code===s[1]))):999;
+  result.sort(by==='time'?(a,b)=>when(a)-when(b):by==='credits'?(a,b)=>(b.credits??0)-(a.credits??0):(a,b)=>col.compare(a[by],b[by]));
+  drawChips(); drawFacets(); drawGrid(); drawList();
+}
+const slotText=()=>{
+  const g=[...DAYS].map((d,i)=>[ZH[i],PERIODS.filter(p=>F.slots.has(d+p.code)).map(p=>p.code).join('')]).filter(x=>x[1]);
+  return g.map(([d,p])=>`週${d} ${p.length===PERIODS.length?'整天':p}`).join('、');
+};
+function drawChips(){
+  const box=$('#chips'); box.replaceChildren();
+  const chip=(k,v,off)=>box.append(el('button',{className:'chip',title:'移除這個條件',onclick:()=>{off();update()}},el('b',{},k),v,' ×'));
+  if(F.slots.size) chip('時段',slotText(),()=>F.slots.clear());
+  const rest=new Set(F.cat);   // 整組都選時只顯示一個標籤
+  for(const g of tree()) if(g.v.length>1&&g.v.every(v=>rest.has(v))){g.v.forEach(v=>rest.delete(v));chip('分類',g.d?g.t+'（全部）':g.t,()=>g.v.forEach(v=>F.cat.delete(v)))}
+  for(const k in NAMES)for(const v of k==='cat'?rest:F[k]) chip(NAMES[k],k==='loc'?(locName[v]||v):v,()=>F[k].delete(v));
+  F.text.forEach(t=>chip('關鍵字',t,()=>F.text=F.text.filter(x=>x!==t)));
+  if(box.children.length) box.append(el('button',{className:'link',onclick:()=>{F=fresh();update()}},'全部清除'));
+}
+const PIN_ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h5l-.6 5 2.6 3h-9l2.6-3zM8 9.5v5"/></svg>';
+function drawFacets(){
+  const act=document.activeElement?.dataset?.at;
+  for(const box of $$('[data-facet]')){
+    const k=box.dataset.facet, n=new Map, find=norm($(`[data-find=${k}]`)?.value||''), pins=PINS[k]||{};
+    const cs=D.courses.filter(c=>match(c,k));
+    for(const c of cs) for(const v of (k==='req'&&F.unit.size?new Set(pairsOf(c).filter(p=>F.unit.has(p[0])).map(p=>p[1])):vals(c,k))) n.set(v,(n.get(v)||0)+1);
+    for(const v of F[k]) if(!n.has(v)) n.set(v,0);
+    const label=v=>k==='loc'?(locName[v]||pins[v]||v):v, hit=t=>!find||norm(t).includes(find);
+    const row=(key,text,vs,cls,full=text)=>{
+      const on=vs.filter(v=>F[k].has(v)).length, all=on===vs.length, pinned=key in pins;
+      const num=vs.length>1?cs.filter(c=>vals(c,k).some(v=>vs.includes(v))).length:n.get(vs[0])||0;
+      const i=el('input',{type:'checkbox',checked:all,indeterminate:on>0&&!all,onchange:()=>{vs.forEach(v=>all?F[k].delete(v):F[k].add(v));update()}});
+      const b=el('button',{className:'pin',title:pinned?'取消釘選':'釘選到頂部','aria-label':`${pinned?'取消釘選':'釘選'} ${full}`,'aria-pressed':String(pinned),onclick:()=>togglePin(k,key,full)});
+      b.innerHTML=PIN_ICON; i.dataset.at=k+'|c|'+key; b.dataset.at=k+'|p|'+key;
+      return el('div',{className:'fr'},el('label',{className:cls},i,el('span',{},text),el('small',{},num)),b);
+    };
+    const T=k==='cat'?tree():[], top=[];
+    for(const key in pins){
+      const g=T.find(x=>x.key===key), text=g?(g.v.length>1?g.t:pins[key]):label(key);
+      if(hit(text)&&(g||!key.startsWith('@'))) top.push(row(key,text,g?g.v:[key],''));
+    }
+    top.at(-1)?.classList.add('last');
+    const fixed=T.filter(x=>hit(x.t)||x.v.length===1&&hit(x.key)).map(x=>row(x.key,x.t,x.v,find?'':['','sub','sub2'][x.d],x.v.length>1?x.t:x.key.replace('語言與溝通-','')));
+    let a=[...n].filter(([v])=>!(v in pins)&&!(k==='cat'&&FIXED.has(v)));
+    if(k==='loc'){
+      a=a.filter(([v])=>v.split('/').length<3||F.loc.has(v)||(find&&hit(label(v))));
+      const total=v=>n.get(v.split('/')[0])||0;
+      a.sort((x,y)=>total(y[0])-total(x[0])||x[0].split('/')[0].localeCompare(y[0].split('/')[0])||(x[0].split('/').length>1)-(y[0].split('/').length>1)||y[1]-x[1]);
+    } else if(k==='credit') a.sort((x,y)=>parseFloat(x[0])-parseFloat(y[0]));
+    else a.sort((x,y)=>F[k].has(y[0])-F[k].has(x[0])||y[1]-x[1]||x[0].localeCompare(y[0],'zh-Hant'));
+    if(find) a=a.filter(([v])=>hit(label(v))||F[k].has(v));
+    const more=a.length-80, y=box.scrollTop;
+    box.replaceChildren(...top,...fixed,...a.slice(0,80).map(([v])=>row(v,label(v),[v],k==='loc'&&v.includes('/')?'sub':'')));
+    if(more>0) box.append(el('div',{className:'dim'},`還有 ${more} 項，請輸入文字縮小範圍`));
+    if(!box.children.length) box.append(el('div',{className:'dim'},'沒有符合的項目'));
+    box.scrollTop=y;
+  }
+  if(act) $$('[data-at]').find(x=>x.dataset.at===act)?.focus({preventScroll:true});
+}
+
+/* ---------- 時段格 ---------- */
+let paint=null;
+function buildGrid(){
+  const g=$('#grid'); g.replaceChildren(el('span'));
+  const flip=keys=>{const on=!keys.every(k=>F.slots.has(k));keys.forEach(k=>on?F.slots.add(k):F.slots.delete(k));update()};
+  [...ZH].forEach((z,i)=>g.append(el('button',{className:'h',title:`選取整個週${z}`,onclick:()=>flip(PERIODS.map(p=>DAYS[i]+p.code))},z)));
+  for(const p of PERIODS){
+    g.append(el('button',{className:'h',title:`每天 ${p.time}`,onclick:()=>flip([...DAYS].map(d=>d+p.code))},p.code));
+    [...DAYS].forEach((d,i)=>{const b=el('button',{title:`週${ZH[i]} 第 ${p.code} 節 ${p.time}`,'aria-label':`週${ZH[i]}第${p.code}節`});b.dataset.s=d+p.code;b.dataset.t=b.title;g.append(b)});
+  }
+  cleared=null; drawPlan();
+}
+let from=null, before=null;
+function paintTo(b){   // 從起點到目前格子的矩形
+  const at=x=>[DAYS.indexOf(x.dataset.s[0]),PERIODS.findIndex(p=>p.code===x.dataset.s[1])], [d1,p1]=at(from),[d2,p2]=at(b);
+  F.slots=new Set(before);
+  for(let d=Math.min(d1,d2);d<=Math.max(d1,d2);d++)for(let p=Math.min(p1,p2);p<=Math.max(p1,p2);p++){const s=DAYS[d]+PERIODS[p].code;paint?F.slots.add(s):F.slots.delete(s)}
+  drawGrid();
+}
+$('#grid').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-s]');if(!b||e.button)return;paint=!F.slots.has(b.dataset.s);from=b;before=new Set(F.slots);if(b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId);paintTo(b)});
+$('#grid').addEventListener('pointerover',e=>{const b=e.target.closest('[data-s]');if(b&&paint!==null)paintTo(b)});
+addEventListener('pointerup',()=>{if(paint!==null){paint=null;update()}});
+addEventListener('pointercancel',()=>{if(paint!==null){paint=null;update()}});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&e.detail===0){const s=b.dataset.s;F.slots.has(s)?F.slots.delete(s):F.slots.add(s);update()}});
+const drawGrid=()=>$$('#grid [data-s]').forEach(b=>{const on=F.slots.has(b.dataset.s);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+
+/* ---------- 預排課表 ---------- */
+// 顏色判斷順序：通識 → 語文 → 必修 → 其他（例如必修的英文課算語文）
+const KINDS={ge:'通識',lang:'語文',req:'必修',etc:'其他'}, LANG_TAGS=[...LANGS.map(x=>x[1]),FOREIGN];
+const kind=c=>c._.cat.some(v=>v===GE_OTHER||GE_NOW.includes(v))?'ge':c.required==='語言溝通'||c._.cat.some(v=>LANG_TAGS.includes(v))?'lang':c.required==='必修'?'req':'etc';
+const tint=c=>`--c:var(--p-${kind(c)})`;
+let PLAN={}, cleared=null, folded=false; try{PLAN=JSON.parse(localStorage.getItem('wander-plan'))||{}}catch{}
+const planned=()=>(PLAN[sem]||[]).map(id=>D.courses.find(c=>c.course_id===id)).filter(Boolean), inPlan=c=>(PLAN[sem]||[]).includes(c.course_id);
+function setPlan(ids){notice(); PLAN[sem]=ids; try{localStorage.setItem('wander-plan',JSON.stringify(PLAN))}catch{} drawPlan(); planChanged()}
+function togglePlan(c){cleared=null; const a=PLAN[sem]||[]; setPlan(inPlan(c)?a.filter(x=>x!==c.course_id):[...a,c.course_id])}
+const ADD_ICON='<svg class="n" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg><svg class="y" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5 6 12l7.5-8"/></svg>';
+function addButton(c,text){
+  const b=el('button',{className:'add',onclick:()=>togglePlan(c)}); b._c=c; b._text=text; if(!text) b.innerHTML=ADD_ICON; markAdd(b); return b;
+}
+function markAdd(b){const on=inPlan(b._c), t=on?'移出預排':'加入預排'; b.setAttribute('aria-pressed',on); b.title=t; b.setAttribute('aria-label',`${t} ${b._c.name}`); if(b._text) b.textContent=t}
+const slotMap=()=>{const m=new Map; for(const c of planned()) for(const s of c._slots) m.has(s)?m.get(s).push(c):m.set(s,[c]); return m};
+const shortTime=c=>c.schedule.length?c.schedule.map(s=>ZH[DAYS.indexOf(s.day)]+s.periods.join('')).join(' '):'時間未定';
+function drawPlan(){
+  const cs=planned(), m=slotMap(), box=$('#plan'), clash=new Set, y=$('#plan ul')?.scrollTop||0; let hits=0;
+  for(const a of m.values()) if(a.length>1){hits++;a.forEach(c=>clash.add(c))}
+  $$('.add').forEach(markAdd);
+  $$('#grid [data-s]').forEach(b=>{
+    const a=m.get(b.dataset.s)||[]; b.classList.toggle('has',a.length>0); b.title=a.length?'':b.dataset.t;
+    b.setAttribute('aria-label',b.dataset.t+(a.length?`，已排入 ${a.map(c=>c.name).join('、')}${a.length>1?'（衝堂）':''}`:''));
+    b.replaceChildren(...(a.length?[el('span',{className:'blk'},...a.map(c=>el('i',{style:tint(c)})))]:[]));
+  });
+  unglow(); $('#save').disabled=!cs.length; $('#save').title=cs.length?'將這學期的預排下載成 Excel 檔':'還沒有預排課程可以下載'; $('#key').hidden=!cs.length;
+  $('#key').replaceChildren(...Object.entries(KINDS).map(([k,t])=>el('span',{},el('i',{style:`--c:var(--p-${k})`}),t)));
+  $('#tip').hidden=true; box.hidden=!cs.length&&!cleared;
+  if(!cs.length){ if(cleared) box.replaceChildren(el('div',{className:'ph'},el('span',{},`已清空 ${cleared.length} 門預排課程`),el('button',{className:'link',onclick:()=>{const a=cleared;cleared=null;setPlan(a)}},'復原'))); return }
+  const credits=Math.round(cs.reduce((n,c)=>n+(+c.credits||0),0)*100)/100;
+  box.replaceChildren(el('div',{className:'ph'},el('h2',{},'預排課表'),el('span',{},`${cs.length} 門，共 ${credits} 學分`),hits?el('span',{className:'warn'},`${hits} 個時段衝堂`):null,el('span',{className:'sp'}),
+      el('button',{className:'link','aria-expanded':String(!folded),onclick:()=>{folded=!folded;drawPlan()}},folded?'展開':'收合'),
+      el('button',{className:'link',onclick:()=>{cleared=PLAN[sem];setPlan([])}},'清空')),
+    folded?'':el('ul',{},...cs.map(c=>el('li',{style:tint(c),_c:c},
+      el('button',{title:'查看課程',onclick:()=>detail(c)},c.name,' ',el('span',{className:'dim'},`${KINDS[kind(c)]}　${shortTime(c)}`),clash.has(c)?' ':null,clash.has(c)?el('span',{className:'warn'},'衝堂'):null),
+      el('button',{title:'移出預排','aria-label':`移出預排 ${c.name}`,onclick:()=>togglePlan(c)},'×')))));
+  const u=$('#plan ul'); if(u) u.scrollTop=y;
+}
+function showTip(b){
+  const t=$('#tip'), a=slotMap().get(b.dataset.s); if(!a){t.hidden=true;return}
+  t.replaceChildren(el('div',{},el('strong',{},b.dataset.t),a.length>1?'　':null,a.length>1?el('span',{className:'warn'},`${a.length} 門衝堂`):null),
+    ...a.map(c=>{const s=c.schedule.find(x=>x.day+''===b.dataset.s[0]&&x.periods.includes(b.dataset.s[1]));
+      return el('div',{},el('i',{style:tint(c)}),c.name,el('div',{className:'dim'},[KINDS[kind(c)],c.teachers.slice(0,2).join('、')||'教師未定',s?.room||'教室未定'].join('　')))}));
+  t.hidden=false; const q=b.getBoundingClientRect(), w=t.offsetWidth, h=t.offsetHeight;
+  const x=q.right+14+w<innerWidth?q.right+14:q.left-14-w>0?q.left-14-w:Math.max(8,Math.min(q.left,innerWidth-w-8));
+  const beside=x>=q.right||x+w<=q.left;
+  t.style.left=x+'px'; t.style.top=(beside?Math.max(8,Math.min(q.top-8,innerHeight-h-8)):q.bottom+12+h<innerHeight?q.bottom+12:Math.max(8,q.top-12-h))+'px';
+}
+const hideTip=()=>$('#tip').hidden=true;
+$('#grid').addEventListener('pointerover',e=>{const b=e.target.closest('[data-s]');b&&(paint===null||b===from)?showTip(b):hideTip()});
+$('#grid').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')hideTip()});
+$('#grid').addEventListener('focusin',e=>{const b=e.target.closest('[data-s]');if(b&&b.matches(':focus-visible'))showTip(b)});
+$('#grid').addEventListener('focusout',hideTip);
+addEventListener('scroll',hideTip,{passive:true}); $('#side').addEventListener('scroll',hideTip,{passive:true}); addEventListener('pointerdown',e=>{if(!e.target.closest('#grid'))hideTip()});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px')).observe($('header'));
+
+/* ---------- 滑過課名：時段表亮起光暈 ---------- */
+let lit=null;
+function glow(e){
+  if(e===lit) return; lit=e; const s=new Set(e?._c?._slots);
+  $$('#grid [data-s]').forEach(b=>b.classList.toggle('glow',s.has(b.dataset.s)));
+}
+const glowAt=t=>glow(t.closest?.('.rw,#plan li')||null), unglow=()=>{if(lit&&!lit.isConnected) glow(null)};
+$('main').addEventListener('pointerover',e=>{if(e.pointerType!=='touch') glowAt(e.target)});
+$('main').addEventListener('pointerleave',()=>glow(null));
+$('main').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')) glowAt(e.target)});
+$('main').addEventListener('focusout',()=>glow(null));
+
+/* ---------- 預排課表：Excel 下載與匯入（不需外部套件） ---------- */
+const XCOLS=[['學期',8],['課號',10],['課名',30],['教師',18],['上課時間',18],['教室',18],['學分',7],['必／選修',10],['類別',8],['衝堂',28],['開課單位',22],['永久課號',14],['課程分類',30],['備註',36],['課程綱要',44]];
+const XS={title:1,head:2,text:3,ge:4,lang:5,req:6,etc:7,warn:8,blank:9,note:10};
+const xesc=s=>String(s).replace(/[^\t\n\r\x20-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu,'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const colName=i=>(i>25?colName(Math.floor(i/26)-1):'')+String.fromCharCode(65+i%26);
+const XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main', REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships', PKG='http://schemas.openxmlformats.org/package/2006';
+function sheetXml(rows,widths,{merges=[],freeze='',filter='',ignore=''}={}){
+  const cell=([v,s=0],r,i)=>{const at=colName(i)+(r+1);
+    return v===''||v==null?`<c r="${at}" s="${s}"/>`:typeof v==='number'?`<c r="${at}" s="${s}"><v>${v}</v></c>`:`<c r="${at}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`};
+  const pane=freeze&&`<pane${freeze[0]!=='A'?` xSplit="${freeze.charCodeAt(0)-65}"`:''} ySplit="${freeze.slice(1)-1}" topLeftCell="${freeze}" activePane="${freeze[0]!=='A'?'bottomRight':'bottomLeft'}" state="frozen"/>`;
+  return XML+`<worksheet xmlns="${NS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${
+    rows.map((r,n)=>`<row r="${n+1}"${r.h?` ht="${r.h}" customHeight="1"`:''}>${r.c.map((c,i)=>cell(c,n,i)).join('')}</row>`).join('')}</sheetData>${filter&&`<autoFilter ref="${filter}"/>`}${
+    merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/>${ignore&&`<ignoredErrors><ignoredError sqref="${ignore}" numberStoredAsText="1"/></ignoredErrors>`}</worksheet>`;
+}
+function stylesXml(){
+  const font=(sz,x='')=>`<font>${x}<sz val="${sz}"/><color rgb="FF${x?.includes('i')?'8A2F28':'181818'}"/><name val="Microsoft JhengHei"/><family val="2"/></font>`;
+  const fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`, side=t=>`<${t} style="thin"><color rgb="FFBFBFBF"/></${t}>`;
+  const xf=(f,l,b,h,v='center')=>`<xf numFmtId="0" fontId="${f}" fillId="${l}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="${v}" wrapText="1"/></xf>`;
+  const fonts=[font(11),font(11,'<b/>'),font(16,'<b/>'),font(11,'<b/><i/>').replace('<i/>','')];
+  const fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>',...['E4E4E4','B9D3C1','B8CCE2','EADCA6','E3B9B5'].map(fill)];
+  const xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>',xf(2,0,0,'left').replace(' wrapText="1"',''),xf(1,2,1,'center'),xf(0,0,1,'left','top'),...[3,4,5,6].map(l=>xf(0,l,1,'center')),xf(3,0,1,'left','top'),xf(0,0,1,'center'),xf(0,0,0,'left','top').replace(' wrapText="1"','')];
+  return XML+`<styleSheet xmlns="${NS}"><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left','right','top','bottom'].map(side).join('')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+}
+const semShort=s=>`${s.slice(0,-1)}-${s.slice(-1)}`;
+function planBook(){
+  const cs=planned(), m=slotMap(), hits=[...m.values()].filter(a=>a.length>1).length;
+  // 課表：衝堂的那一天分成多欄並排，每門課都保留自己的顏色
+  const days=[...DAYS].filter((d,i)=>i<5||PERIODS.some(p=>m.has(d+p.code)));
+  const lanes=days.map(d=>Math.max(1,...PERIODS.map(p=>m.get(d+p.code)?.length||0))), used=PERIODS.map((p,i)=>[...DAYS].some(d=>m.has(d+p.code))?i:-1).filter(i=>i>=0), at=x=>PERIODS.findIndex(p=>p.code===x);
+  const rows=[{h:28,c:[[`${semShort(sem)} 預排課表`,XS.title]]},{h:20,c:[[`${cs.length} 門，共 ${Math.round(cs.reduce((n,c)=>n+(+c.credits||0),0)*100)/100} 學分${hits?`，${hits} 個時段衝堂`:''}`,XS.note]]}], merges=[], widths=[7,14];
+  const head=[['節次',XS.head],['時間',XS.head]], span=(r,a,b)=>{if(b>a) merges.push(`${colName(a)}${r}:${colName(b)}${r}`)};
+  days.forEach((d,i)=>{const a=head.length;for(let j=0;j<lanes[i];j++){head.push([j?'':'週'+ZH[DAYS.indexOf(d)],XS.head]);widths.push(lanes[i]>1?16:19)}span(3,a,head.length-1)});
+  rows.push({h:22,c:head});
+  const wide=s=>[...s].reduce((n,x)=>n+(x>'\u2e7f'?2:1.1),0);
+  for(let i=Math.min(at('1'),...used);i<=Math.max(at('9'),...used);i++){
+    const p=PERIODS[i], r=rows.length+1, c=[[p.code,XS.head],[p.time,XS.blank]]; let lines=1;
+    days.forEach((d,k)=>{
+      const a=m.get(d+p.code)||[], start=c.length;
+      for(let j=0;j<lanes[k];j++){
+        const x=a[Math.min(j,a.length-1)]; if(!x){c.push(['',XS.blank]);continue}
+        if(j>=a.length){c.push(['',XS[kind(x)]]);continue}
+        const room=x.schedule.find(s=>s.day===d&&s.periods.includes(p.code))?.room||'教室未定', t=[x.name,room,...(a.length>1?['（衝堂）']:[])];
+        const w=(a.length>j+1?1:lanes[k]-j)*(lanes[k]>1?16:19)-2;
+        lines=Math.max(lines,t.reduce((n,s)=>n+Math.ceil(wide(s)/w),0)); c.push([t.join('\n'),XS[kind(x)]]);
+      }
+      span(r,start+Math.max(0,a.length-1),c.length-1);
+    });
+    rows.push({h:Math.min(400,lines*16+6),c});
+  }
+  const none=cs.filter(c=>!c._slots.length); if(none.length) rows.push({c:[['時間未定：'+none.map(c=>c.name).join('、'),XS.note]]});
+  rows.push({c:[['']]},{c:[['',0],['通識',XS.ge],['語文',XS.lang],['必修',XS.req],['其他',XS.etc]]});
+  const uniq=a=>[...new Set(a)].join('、'), T=XS.text;
+  const list=[{h:22,c:XCOLS.map(([t])=>[t,XS.head])},...cs.map(c=>{
+    const foes=cs.filter(x=>x!==c&&x._slots.some(s=>c._slots.includes(s)));
+    return {c:[[sem,T],[c.course_id,T],[c.name,T],[c.teachers.join('、')||'未定',T],[c.schedule.map(s=>`週${ZH[DAYS.indexOf(s.day)]} ${s.periods.join('')}`).join('\n')||'時間未定',T],[uniq(c.schedule.map(s=>s.room||'教室未定')),T],
+      [c.credits==null||isNaN(+c.credits)?'':+c.credits,T],[c.required,T],[KINDS[kind(c)],XS[kind(c)]],[foes.length?'與 '+foes.map(x=>x.name).join('、')+' 衝堂':'',XS.warn],[c.unit,T],[c.permanent_id,T],[c.categories.join('、'),T],[c.memo,T],[c.outline_url,T]]}})];
+  for(const r of list.slice(1)) r.h=Math.min(400,6+16*Math.max(...r.c.map(([v],i)=>String(v??'').split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(wide(s)/(XCOLS[i][1]-2))),0))));
+  const end=list.length, names=['課表','課程清單'];
+  return zip({
+    '[Content_Types].xml':XML+`<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,
+    '_rels/.rels':XML+`<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':XML+`<workbook xmlns="${NS}" xmlns:r="${REL}"><sheets>${names.map((n,i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':XML+`<Relationships xmlns="${PKG}/relationships">${names.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${REL}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId3" Type="${REL}/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml':stylesXml(),
+    'xl/worksheets/sheet1.xml':sheetXml(rows,widths,{merges,freeze:'C4'}),
+    'xl/worksheets/sheet2.xml':sheetXml(list,XCOLS.map(x=>x[1]),{freeze:'A2',filter:`A1:${colName(XCOLS.length-1)}${end}`,ignore:`A2:B${end}`})
+  });
+}
+const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++) n=n&1?0xedb88320^(n>>>1):n>>>1; return n});
+const crc32=b=>{let c=~0; for(const x of b) c=CRC[(c^x)&255]^(c>>>8); return ~c>>>0};
+function zip(files){   // 不壓縮的標準 ZIP
+  const enc=new TextEncoder, out=[], dir=[]; let pos=0;
+  const rec=(size,...f)=>{const v=new DataView(new ArrayBuffer(size));for(const [o,x,n] of f) n===4?v.setUint32(o,x,true):v.setUint16(o,x,true);return new Uint8Array(v.buffer)};
+  for(const n in files){
+    const name=enc.encode(n), d=enc.encode(files[n]), c=crc32(d);
+    dir.push(rec(46,[0,0x02014b50,4],[4,20],[6,20],[14,0x21],[16,c,4],[20,d.length,4],[24,d.length,4],[28,name.length],[42,pos,4]),name);
+    out.push(rec(30,[0,0x04034b50,4],[4,20],[12,0x21],[14,c,4],[18,d.length,4],[22,d.length,4],[26,name.length]),name,d); pos+=30+name.length+d.length;
+  }
+  const size=dir.reduce((n,x)=>n+x.length,0), k=dir.length/2;
+  return new Blob([...out,...dir,rec(22,[0,0x06054b50,4],[8,k],[10,k],[12,size,4],[16,pos,4])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function savePlan(){
+  const a=el('a',{href:URL.createObjectURL(planBook()),download:`預排課表_${semShort(sem)}.xlsx`}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+async function readZip(buf,want){
+  const v=new DataView(buf), dec=new TextDecoder, out={}; let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw Error('not zip');
+  for(let i=v.getUint16(e+10,true),p=v.getUint32(e+16,true);i--;){
+    const n=v.getUint16(p+28,true), name=dec.decode(new Uint8Array(buf,p+46,n)), at=v.getUint32(p+42,true), how=v.getUint16(p+10,true);
+    if(want.test(name)){
+      const raw=new Uint8Array(buf,at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),v.getUint32(p+20,true));
+      out[name]=how?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():dec.decode(raw);
+    }
+    p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  return out;
+}
+async function readBook(buf){   // 找出含「學期」「課號」欄的工作表，回傳 [[學期, 課號, 課名]…]；Excel 重新存檔過也能讀
+  const f=await readZip(buf,/^xl\/(sharedStrings|worksheets\/[^/]+)\.xml$/), all=(x,t)=>[...x.getElementsByTagNameNS('*',t)];
+  const doc=s=>new DOMParser().parseFromString(s,'application/xml'), str=x=>all(x,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const shared=f['xl/sharedStrings.xml']?all(doc(f['xl/sharedStrings.xml']),'si').map(str):[];
+  for(const n of Object.keys(f).filter(n=>n.includes('worksheets/'))){
+    let col=null; const got=[];
+    for(const r of all(doc(f[n]),'row')){
+      const cells={}; let i=-1;
+      for(const c of all(r,'c')){
+        const ref=c.getAttribute('r'); i=ref?[...ref.replace(/\d/g,'')].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1:i+1;
+        const t=c.getAttribute('t'), v=all(c,'v')[0]?.textContent??''; cells[i]=(t==='s'?shared[v]??'':t==='inlineStr'?str(c):v).trim();
+      }
+      if(col) got.push([cells[col[0]]||'',cells[col[1]]||'',cells[col[2]]||'']);
+      else {const find=h=>Object.keys(cells).find(k=>cells[k]===h); if(find('學期')&&find('課號')) col=[find('學期'),find('課號'),find('課名')]}
+    }
+    if(col) return got.filter(r=>r[0]||r[1]);
+  }
+  return null;
+}
+function notice(...kids){const n=$('#notice'); n.hidden=!kids.length; n.replaceChildren(...(kids.length?[el('div',{},...kids),el('button',{className:'link','aria-label':'關閉訊息',onclick:()=>notice()},'關閉')]:[]))}
+async function importPlan(file){
+  let rows; notice('讀取中…');
+  try{ if(file.size>5e6) throw Error('too big'); rows=await readBook(await file.arrayBuffer()) }catch(e){console.warn(e); return notice(`無法讀取「${file.name}」。請選擇從這裡下載的 .xlsx 檔案。`)}
+  if(!rows) return notice(`「${file.name}」裡找不到「學期」和「課號」欄位，請選擇從這裡下載的預排課表。`);
+  const found={}, bad=[];
+  for(const [s0,id0,name] of rows){
+    const s=s0.replace('-',''), label=`${id0} ${name}`.trim();
+    if(!S.some(x=>x[0]===s)){bad.push(`${label}（沒有 ${s0||'未填'} 學期的資料）`);continue}
+    try{ if(!window.NYCU?.[s]) await script(`data/${s}/courses.js`) }catch{bad.push(label);continue}
+    const id=/^\d+$/.test(id0)?id0.padStart(6,'0'):id0;   // Excel 可能把課號開頭的 0 去掉
+    const c=window.NYCU[s].courses.find(c=>c.course_id===id0||c.course_id===id); c?(found[s]??=new Set).add(c.course_id):bad.push(label);
+  }
+  const sems=Object.keys(found), miss=bad.length?[el('div',{},`${bad.length} 門沒有匯入，因為找不到課程：${bad.join('、')}`)]:[];
+  if(!sems.length) return notice(rows.length?'沒有匯入任何課程。':'檔案裡沒有課程。',...miss);
+  const old={}, only={}, next={...PLAN}; let add=0, had=0, extra=0;
+  for(const s of sems){
+    old[s]=PLAN[s]||[]; only[s]=[...found[s]]; const fresh=only[s].filter(x=>!old[s].includes(x));
+    add+=fresh.length; had+=only[s].length-fresh.length; extra+=old[s].filter(x=>!found[s].has(x)).length; next[s]=[...old[s],...fresh];
+  }
+  const apply=p=>{usePlan({...PLAN,...p});planChanged()}, undo=el('button',{className:'link',onclick:()=>{apply(old);notice('已復原匯入前的預排。')}},'復原');
+  apply(next);
+  if(!sems.includes(sem)){$('#sem').value=sems[0]; await load(sems[0])}
+  notice(`已從「${file.name}」匯入 ${add} 門到 ${sems.map(semShort).join('、')} 預排${had?`，另有 ${had} 門原本就在預排中`:''}。`,add?undo:null,
+    extra?el('button',{className:'link',onclick:()=>{apply(only);notice('預排現在只有檔案裡的課程。',undo)}},`移除檔案以外的 ${extra} 門`):null,...miss);
+}
+$('#file').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(f) importPlan(f)};
+$('#load').onclick=()=>$('#file').click(); $('#save').onclick=savePlan;
+
+/* ---------- 列表與詳細 ---------- */
+const timeText=c=>c.schedule.length?c.schedule.map(s=>`週${ZH[DAYS.indexOf(s.day)]} ${s.periods.join('')}　${s.room||'教室未定'}${s.campus_code?` [${s.campus_code}]`:''}`).join('\n'):'時間未定';
+function drawList(){
+  $('#count').textContent=`${result.length} 門課`;
+  const box=$('#list'); box.replaceChildren(...result.slice(0,shown).map(row));
+  unglow();
+  if(!result.length) box.append(el('div',{id:'empty'},'沒有符合所有條件的課程，試著移除上方的某個條件。'));
+  if(result.length>shown) box.append(el('button',{className:'more',onclick:()=>{shown+=120;drawList()}},`顯示更多（還有 ${result.length-shown} 門）`));
+}
+function row(c){
+  return el('div',{className:'rw',_c:c},el('button',{className:'row',onclick:()=>detail(c)},
+    el('span',{},el('strong',{},c.name),el('br'),el('span',{className:'dim'},code(`${c.course_id}　${c.permanent_id}`),`　${c.unit}`),el('br'),...c.categories.slice(0,4).map(t=>el('span',{className:'tag'},t))),
+    el('span',{},c.teachers.slice(0,3).join('、')+(c.teachers.length>3?` 等 ${c.teachers.length} 位`:'')||'教師未定'),
+    el('span',{style:'white-space:pre-line'},timeText(c)),
+    el('span',{},`${c.credits??'?'} 學分`,el('br'),el('span',{className:'dim'},c.required))),addButton(c));
+}
+const link=(u,t)=>/^https?:\/\//i.test(u)?el('a',{href:u,target:'_blank',rel:'noopener noreferrer'},t):null;
+const semName=s=>(window.NYCU_SEMESTERS.find(x=>x[0]===s)||[0,`${s.slice(0,-1)}-${s.slice(-1)}`])[1];
+function detail(c){
+  const [o={},w=[]]=window.NYCU_OUTLINES?.[sem]?.[c.course_id]||[], b=el('div',{className:'db'}), dl=el('dl');
+  const kv=(k,...v)=>{v=v.filter(Boolean);if(v.length)dl.append(el('dt',{},k),el('dd',{},...v))};
+  kv('教師',c.teachers.join('、')||'未定'); kv('時間／教室',timeText(c)); kv('開課單位',c.unit);
+  kv('學分／時數',`${c.credits??'?'} 學分／${c.hours??'?'} 小時`); kv('必／選修',c.required);
+  const per=[...new Set(c.listings.map(l=>`${l.unit}：${l.type}`))]; if(per.length>1) kv('各單位認定',per.join('\n'));
+  kv('課程分類',c.categories.join('、')); kv('通識／語言摘要',c.ge_notes.join('、')); kv('授課語言',c.language);
+  kv('人數上限',c.limit==null?'不限':c.limit); kv('備註',c.memo);
+  kv('連結',link(c.outline_url,'學校課程綱要頁'),c.course_url&&'　',link(c.course_url,'課程網站'),c.teacher_url&&'　',link(c.teacher_url,'教師網站'));
+  b.append(dl);
+  const s=c.outline_source;
+  if(!s) b.append(el('div',{className:'note'},'本學期綱要尚未填寫，也找不到近期同一永久課號的綱要。'));
+  else if(s.status==='reference') b.append(el('div',{className:'note'},`本學期綱要尚未填寫。以下是 ${semName(s.semester)}（課號 `,code(s.course_id),`，${s.teachers.join('、')}${s.same_teacher?'':'，教師不同'}）的綱要，僅供參考。`));
+  for(const [k,t] of [['outline','教學要點'],['grading','考評標準'],['prerequisite','先修科目或先備能力'],['textbook','教科書'],['teaching_method','教學方式'],['ai_competencies','AI 素養'],['ai_guidelines','AI 使用規範'],['office_hours','師生晤談時間'],['office_place','晤談地點'],['contact','聯絡方式']])
+    if(o[k]) b.append(el('h3',{},t),el('p',{},o[k]));
+  if(w.length) b.append(el('h3',{},'每週進度'),el('table',{},el('tbody',{},...w.map(r=>el('tr',{},el('td',{style:'width:4em'},`第 ${r[0]} 週`),el('td',{},r[2]))))));
+  const d=$('#dlg');
+  d.replaceChildren(el('div',{className:'dh'},el('div',{},el('h2',{id:'dt'},c.name),el('div',{className:'dim'},`${c.name_en}　`,code(`${c.course_id}　${c.permanent_id}`))),el('span',{},addButton(c,true),el('button',{className:'link',onclick:()=>d.close()},'關閉'))),b);
+  d.showModal(); d.scrollTop=0;
+}
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+
+/* ---------- 搜尋提示 ---------- */
+let opts=[], cur=-1;
+const GROUPS=[['teacher','教師',12],['name','課名',7],['unit','開課單位',5],['cat','課程分類',9],['loc','上課地點',6],['id','課號',5]];
+function suggest(){
+  const raw=$('#q').value.trim(), q=norm(raw), box=$('#sug'); opts=[]; cur=-1; box.replaceChildren();
+  if(!q||!D){close();return}
+  const put=(label,small,run)=>{const i=opts.length, at=norm(label).indexOf(q), t=el('span');
+    norm(label).length===label.length&&at>=0?t.append(label.slice(0,at),el('mark',{},label.slice(at,at+q.length)),label.slice(at+q.length)):t.append(label);
+    const o=el('div',{className:'opt',role:'option',id:'o'+i,onmousedown:e=>{e.preventDefault();pick(i)}},t,el('small',{},small));opts.push({o,run});box.append(o)};
+  // 時段：「三」「週三56」「W56」
+  const m=raw.match(/^(?:週|周|星期|禮拜)?([一二三四五六日天]|[MTWRFSU](?=[yz1-9nabcd]*$))\s*第?([yz1-9nabcd]*)節?$/);
+  const time=()=>{ if(!m) return; const zi=ZH.indexOf(m[1]==='天'?'日':m[1]), d=zi>=0?zi:DAYS.indexOf(m[1]), ps=m[2]?[...new Set(m[2])]:PERIODS.map(p=>p.code);
+    box.append(el('h4',{},'時段')); put(`週${ZH[d]} ${m[2]?'第 '+ps.join('、')+' 節':'整天'}`,'加入時段',()=>ps.forEach(p=>F.slots.add(DAYS[d]+p))); };
+  if(m&&raw.length>1) time();
+  const gs=tree().filter(g=>g.v.length>1&&(g.t.startsWith(q)||g.t.replace('全部','').startsWith(q)));
+  if(gs.length) box.append(el('h4',{},'整類課程'));
+  for(const g of gs) put(g.t,`${D.courses.filter(c=>c._.cat.some(v=>g.v.includes(v))).length} 門`,()=>g.v.forEach(v=>F.cat.add(v)));
+  for(const [t,title,max] of GROUPS){
+    // 開頭相符優先（打「程」先列姓程的教師），其次才是中間相符
+    let hits=index.filter(x=>x.t===t&&x.key.includes(q));
+    if(t==='teacher'&&[...q].length===1&&hits.some(x=>x.key.startsWith(q))) hits=hits.filter(x=>x.key.startsWith(q));  // 單字視為姓氏
+    hits.sort((a,b)=>b.key.startsWith(q)-a.key.startsWith(q)||b.n-a.n||a.label.localeCompare(b.label,'zh-Hant'));
+    if(!hits.length) continue;
+    box.append(el('h4',{},title+(hits.length>max?`（共 ${hits.length} 項，繼續輸入可縮小範圍）`:'')));
+    for(const h of hits.slice(0,t==='teacher'?40:max)) {
+      const own=t==='unit'&&!$('#co').checked?D.host[h.v]||0:h.n;   // 沒有主開課的單位（如跨域學程）改以列課計算
+      put(h.label,own?`${own} 門`:`列課 ${h.n} 門`,()=>{if(!own)$('#co').checked=true; t==='name'||t==='id'?(F.text.includes(h.v)||F.text.push(h.v)):F[t].add(h.v)});
+    }
+    if(t==='id') box.querySelectorAll('.opt').forEach((o,i)=>{if(i>=opts.length-Math.min(hits.length,max)) o.firstChild.className='code'});
+  }
+  if(m&&raw.length===1) time();
+  box.append(el('h4',{},'關鍵字')); put(`搜尋「${raw}」`,'所有欄位',()=>{F.text.includes(raw)||F.text.push(raw)});
+  box.hidden=false; $('#q').setAttribute('aria-expanded','true');
+}
+function close(){$('#sug').hidden=true;$('#q').setAttribute('aria-expanded','false');$('#q').removeAttribute('aria-activedescendant')}
+function pick(i){opts[i].run();$('#q').value='';close();update()}
+function move(n){if(!opts.length)return;opts[cur]?.o.setAttribute('aria-selected','false');cur=(cur+n+opts.length)%opts.length;const o=opts[cur].o;o.setAttribute('aria-selected','true');o.scrollIntoView({block:'nearest'});$('#q').setAttribute('aria-activedescendant',o.id)}
+$('#q').addEventListener('input',suggest); $('#q').addEventListener('focus',suggest); $('#q').addEventListener('blur',close);
+$('#q').addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229) return;   // 注音選字中，不攔截按鍵
+  if(e.key==='ArrowDown'){e.preventDefault();move(1)} else if(e.key==='ArrowUp'){e.preventDefault();move(cur<0?0:-1)}
+  else if(e.key==='Escape') close();
+  else if(e.key==='Enter'&&!$('#sug').hidden&&opts.length){e.preventDefault();pick(cur>=0?cur:opts.length-1)}
+});
+$$('[data-find]').forEach(i=>i.addEventListener('input',()=>D&&drawFacets()));
+$$('input[name=mode],#deep,#sort,#co').forEach(i=>i.addEventListener('change',update));
+$('#clrTime').onclick=()=>{F.slots.clear();update()};
+/* ---------- 外觀設定 ---------- */
+let look={}; try{look=JSON.parse(localStorage.getItem('wander-look'))||{}}catch{}
+function applyLook(){
+  const h=document.documentElement; look.theme?h.dataset.theme=look.theme:delete h.dataset.theme;
+  look.fs?h.style.setProperty('--fs',look.fs):h.style.removeProperty('--fs');
+  try{localStorage.setItem('wander-look',JSON.stringify(look))}catch{}
+  $$('[data-theme-to]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeTo===(look.theme||'')));
+  const p=Math.round((look.fs||1)*100); $('#fs').value=p; $('#fsv').textContent=p+'%';
+}
+$$('[data-theme-to]').forEach(b=>b.onclick=()=>{look.theme=b.dataset.themeTo;applyLook()});
+$('#fs').oninput=e=>{look.fs=e.target.value/100;applyLook()};
+$('#lookReset').onclick=()=>{look={};applyLook()};
+const openSet=on=>{$('#set').hidden=!on;$('#gear').setAttribute('aria-expanded',on)};
+$('#gear').onclick=()=>openSet($('#set').hidden);
+addEventListener('pointerdown',e=>{if(!e.target.closest('.acts'))openSet(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#set').hidden){openSet(false);$('#gear').focus()}});
+applyLook();
+
+/* ---------- 雲端帳號（免密碼） ----------
+   username＋mail 在瀏覽器內算成 64 碼識別碼，雲端只存「識別碼 → 預排課號」，不存 username 與 mail。 */
+const CLOUD=(()=>{const u=String(window.WANDER_CLOUD?.url||'').trim().replace(/\/+$/,'');return /^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(u)?u:''})();
+let ME=null, syncState='', saveTimer=0, saving=null; try{ME=JSON.parse(localStorage.getItem('wander-me'))}catch{}
+const keepMe=()=>{try{ME?localStorage.setItem('wander-me',JSON.stringify(ME)):localStorage.removeItem('wander-me')}catch{}};
+async function keyOf(name,mail){
+  const t=x=>new TextEncoder().encode(x.normalize('NFKC').trim().toLowerCase());
+  const k=await crypto.subtle.importKey('raw',t(mail),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:200000,salt:new Uint8Array([...t('wander-in-nycu/'),...t(name)])},k,256);
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function cloud(key,body){
+  const res=await fetch(`${CLOUD}/plans/${key}.json`,{...(body?{method:'PUT',body:JSON.stringify(body)}:{}),cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!res.ok) throw Error('HTTP '+res.status);
+  return res.json();
+}
+const cleanPlan=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>/^\d{4}$/.test(k)&&Array.isArray(v)).map(([k,v])=>[k,[...new Set(v.filter(x=>typeof x==='string'&&x.length<20))]]));
+const readPlan=r=>{try{return cleanPlan(JSON.parse(r.d))}catch{return {}}};
+function usePlan(p){notice(); PLAN=p; cleared=null; try{localStorage.setItem('wander-plan',JSON.stringify(PLAN))}catch{} if(D) drawPlan()}
+function planChanged(){ if(!ME) return; ME.dirty=true; keepMe(); drawAcct('同步中…'); clearTimeout(saveTimer); saveTimer=setTimeout(push,700) }
+function push(){   // 依序上傳，永遠以最新內容為準
+  clearTimeout(saveTimer);
+  return saving??=(async()=>{
+    try{
+      while(ME?.dirty){const me=ME, d=JSON.stringify(PLAN); await cloud(me.key,{d,t:Date.now()}); if(ME===me&&d===JSON.stringify(PLAN)){me.dirty=false;keepMe()}}
+      drawAcct('已同步'); return true;
+    }catch{drawAcct('未同步'); return false}
+    finally{saving=null}
+  })();
+}
+async function pull(){
+  if(!ME||!CLOUD) return; if(ME.dirty) return push();
+  const me=ME;
+  try{const r=await cloud(me.key); if(ME!==me||me.dirty) return; if(r&&JSON.stringify(readPlan(r))!==JSON.stringify(PLAN)) usePlan(readPlan(r)); drawAcct('已同步')}catch{drawAcct('未同步')}
+}
+function drawAcct(st){
+  if(st!=null) syncState=st; const b=$('#acct');
+  b.textContent=ME?ME.name+(syncState==='未同步'?'（未同步）':''):'登入／註冊'; b.title=ME?`${ME.name}：${syncState}`:'登入後可將預排存到雲端';
+  const s=$('#syncNow'); if(s) s.textContent=syncState;
+}
+function loginBox(...kids){
+  const d=$('#login'); d.replaceChildren(el('div',{className:'dh'},el('h2',{id:'lt'},ME?'我的帳號':'登入／註冊'),el('button',{className:'link',onclick:()=>d.close()},'關閉')),...kids); if(!d.open) d.showModal();
+}
+function signIn(name,key,remote){
+  const mine=cleanPlan(PLAN), theirs=remote?readPlan(remote):{}, all={};
+  for(const k of new Set([...Object.keys(theirs),...Object.keys(mine)])) all[k]=[...new Set([...(theirs[k]||[]),...(mine[k]||[])])];
+  ME={name,key,dirty:!remote||JSON.stringify(all)!==JSON.stringify(theirs)}; keepMe(); usePlan(all); drawAcct(ME.dirty?'同步中…':'已同步'); if(ME.dirty) push(); $('#login').close();
+}
+function openLogin(){
+  if(ME){
+    const out=async force=>{ if(!force&&ME.dirty&&!await push()){msg.replaceChildren('還有變更沒同步到雲端，現在登出會遺失這些變更。 ',el('button',{className:'link',onclick:()=>out(true)},'仍要登出'));return}
+      clearTimeout(saveTimer); ME=null; keepMe(); usePlan({}); drawAcct(''); $('#login').close() };
+    const msg=el('p',{className:'dim',role:'status'});
+    return loginBox(el('div',{className:'in'},el('p',{},`已登入為 ${ME.name}`),el('p',{className:'dim'},'預排課表：',el('span',{id:'syncNow'},syncState)),
+      el('div',{className:'rowb'},el('button',{className:'btn',onclick:()=>ME.dirty?push():pull()},'立即同步'),el('button',{className:'btn',onclick:()=>out(false)},'登出')),msg,
+      el('p',{className:'dim'},'登出後，這台裝置上的預排會清除，雲端仍會保留。')));
+  }
+  const name=el('input',{name:'username',required:true,maxLength:40,autocomplete:'username'}), mail=el('input',{name:'email',type:'email',required:true,maxLength:120,autocomplete:'email'});
+  const go=el('button',{className:'btn main',type:'submit',disabled:!CLOUD},'登入／註冊'), msg=el('div',{role:'status'}, CLOUD?'':'雲端資料庫尚未設定，目前無法登入。設定方式請見 README.md。');
+  const f=el('form',{onsubmit:async e=>{
+    e.preventDefault(); if(!name.value.trim()) return name.focus();
+    go.disabled=true; msg.textContent='連線中…';
+    try{
+      const n=name.value.trim(), key=await keyOf(n,mail.value), r=await cloud(key);
+      if(r) return signIn(n,key,r);
+      msg.replaceChildren(el('p',{},'找不到這組 username 和 mail。第一次使用請建立帳號；已經有帳號的話，請檢查是否打錯。'),el('button',{type:'button',className:'btn',style:'margin-top:8px',onclick:()=>signIn(n,key,null)},'建立新帳號'));
+    }catch{msg.textContent='連不上雲端，請稍後再試。預排仍保留在這台裝置。'}
+    finally{go.disabled=false}
+  }},el('label',{},'username',name),el('label',{},'mail',mail),go,msg,
+    el('p',{className:'dim'},'不需要密碼，所以知道你 username 和 mail 的人也能看到並修改你的預排。'));
+  name.oninput=mail.oninput=()=>{if(CLOUD) msg.replaceChildren()};
+  loginBox(f); name.focus();
+}
+$('#acct').onclick=()=>{openSet(false);openLogin()};
+$('#login').addEventListener('click',e=>{if(e.target===$('#login'))$('#login').close()});
+addEventListener('online',pull); document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+drawAcct(ME?'同步中…':''); pull();
+
+$('#toggle').onclick=()=>$('#side').classList.toggle('open');
+$('#sem').onchange=e=>load(e.target.value);
+const S=window.NYCU_SEMESTERS||[];
+S.forEach(([v,t])=>$('#sem').append(el('option',{value:v},t)));
+S.length?load(S[0][0]):$('#count').textContent='尚無資料，請先執行 scripts/nycu_scraper.py';
+</script>
+</body>
+</html>
